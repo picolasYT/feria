@@ -3,59 +3,61 @@ const intelligences = [
     id: "linguistic",
     label: "Linguistica",
     title: "Linguistica",
-    color: "#ff7a59",
+    color: "#021024",
     description: "Uso eficaz de las palabras, al hablar, leer o escribir."
   },
   {
     id: "logical",
     label: "Logico-matematica",
     title: "Logico-matematica",
-    color: "#56b7ff",
+    color: "#052659",
     description: "Capacidad para resolver problemas, usar la logica y calcular con numeros."
   },
   {
     id: "spatial",
     label: "Espacial",
     title: "Espacial",
-    color: "#8b7bff",
+    color: "#274d7c",
     description: "Habilidad para pensar en tres dimensiones y crear imagenes visuales."
   },
   {
     id: "musical",
     label: "Musical",
     title: "Musical",
-    color: "#ffd166",
+    color: "#3b6a9e",
     description: "Facilidad para crear, tocar y apreciar tonos, ritmos y melodias."
   },
   {
     id: "bodily",
     label: "Corporal-cinestesica",
     title: "Corporal-cinestesica",
-    color: "#ff5ca8",
+    color: "#5483b3",
     description: "Control del cuerpo para expresar ideas, bailar o hacer deportes."
   },
   {
     id: "intrapersonal",
     label: "Intrapersonal",
     title: "Intrapersonal",
-    color: "#ff9f1c",
+    color: "#6592bf",
     description: "Capacidad para conocer, entender y regular las propias emociones."
   },
   {
     id: "interpersonal",
     label: "Interpersonal",
     title: "Interpersonal",
-    color: "#32d6a0",
+    color: "#7da0ca",
     description: "Habilidad para comprender, empatizar y relacionarse bien con otras personas."
   },
   {
     id: "naturalist",
     label: "Naturalista",
     title: "Naturalista",
-    color: "#6fdf6d",
+    color: "#c1e8ff",
     description: "Destreza para observar, clasificar y entender el entorno y la naturaleza."
   }
 ];
+
+const creators = ["Clara", "Tatiana", "Valentina", "Nico", "Augusto", "Aitana"];
 
 const scaleOptions = [
   { value: 1, shortLabel: "1", label: "Muy poco", hint: "Casi nada" },
@@ -193,6 +195,7 @@ const activeIntelligences = intelligences.map((item) => ({
 module.exports = {
   appTitle: "Radar de Inteligencias",
   appSubtitle: "40 afirmaciones rapidas para descubrir el perfil mas fuerte de cada persona",
+  creators,
   intelligences: activeIntelligences,
   scaleOptions,
   questions

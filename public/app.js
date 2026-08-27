@@ -116,104 +116,16 @@
     const game = state.game;
     const me = game.me || state.me;
 
+    if (state.joining && !me) {
+      return renderPlayerWaiting(game, state.playerName, true);
+    }
+
     if (!state.playerId || !me) {
-      return `
-        <div class="scene-grid">
-          <section class="hero-card">
-            <div class="hero-card__content">
-              <p class="eyebrow">Experiencia en vivo</p>
-              <h2>Descubre tu radar personal</h2>
-              <p class="lead">
-                Una experiencia rapida, visual y dinamica para descubrir cual de las 8 inteligencias
-                se destaca mas en cada persona.
-              </p>
-              <div class="hero-card__stats">
-                ${renderMiniStat("8", "inteligencias")}
-                ${renderMiniStat(String(game.questionCount), "afirmaciones")}
-                ${renderMiniStat("1-5", "escala")}
-              </div>
-            </div>
-            <div class="hero-card__aside">
-              <p class="eyebrow">Como funciona</p>
-              <p class="helper">Entras con tu nombre, esperas al admin y luego respondes afirmaciones del 1 al 5.</p>
-              <p class="helper">Al final recibes un grafico con tus porcentajes por inteligencia.</p>
-            </div>
-          </section>
-
-          <section class="card card--form">
-            <p class="eyebrow">Ingresar</p>
-            <form class="join-form" id="joinForm">
-              <input class="input" id="playerName" name="playerName" maxlength="24" placeholder="Ejemplo: Papa de Sofi" value="${escapeHtml(state.playerName)}" />
-              <button class="button button--primary" type="submit" ${state.joining ? "disabled" : ""}>Entrar a la sala</button>
-            </form>
-          </section>
-
-          <section class="overview-grid">
-            ${renderStatCard("Jugadores en sala", game.playerCount)}
-            ${renderStatCard("Afirmaciones", game.questionCount)}
-            ${renderStatCard("Categorias", game.intelligences.length)}
-          </section>
-
-          <section class="card">
-            <div class="section-head">
-              <div>
-                <p class="eyebrow">Las 8 inteligencias</p>
-                <h3>Vista general</h3>
-              </div>
-            </div>
-            <div class="intelligence-grid">
-              ${game.intelligences.map((item) => renderIntelligenceCard(item)).join("")}
-            </div>
-          </section>
-        </div>
-      `;
+      return renderPlayerEntry(game);
     }
 
     if (game.phase === "lobby") {
-      return `
-        <div class="scene-grid">
-          <section class="hero-card hero-card--compact">
-            <div class="hero-card__content">
-              <p class="eyebrow">Sala lista</p>
-              <h2>${escapeHtml(me.name)}, ya estas dentro</h2>
-              <p class="lead">Cuando el admin comience, iras respondiendo 40 afirmaciones cortas del 1 al 5.</p>
-            </div>
-            <div class="hero-card__stats">
-              ${renderMiniStat(String(game.playerCount), "jugadores")}
-              ${renderMiniStat(`${me.answeredCount || 0}/${game.questionCount}`, "avance")}
-              ${renderMiniStat("En espera", "estado")}
-            </div>
-          </section>
-
-          <section class="split-grid">
-            <div class="card">
-              <div class="section-head">
-                <div>
-                  <p class="eyebrow">Participantes</p>
-                  <h3>Quienes ya entraron</h3>
-                </div>
-              </div>
-              ${
-                game.playerCount
-                  ? `<div class="player-stack">${(game.players || []).map((player) => renderPlayerPill(player)).join("")}</div>`
-                  : `<div class="empty-state">Todavia no hay jugadores en sala.</div>`
-              }
-            </div>
-
-            <div class="card">
-              <div class="section-head">
-                <div>
-                  <p class="eyebrow">Categorias</p>
-                  <h3>Lo que se va a medir</h3>
-                </div>
-              </div>
-              <div class="intelligence-grid intelligence-grid--tight">
-                ${game.intelligences.map((item) => renderIntelligenceCard(item)).join("")}
-              </div>
-            </div>
-          </section>
-        </div>
-      `;
+      return renderPlayerWaiting(game, me.name, false);
     }
 
     if (game.phase === "question" && game.currentQuestion) {
@@ -225,6 +137,64 @@
     }
 
     return `<div class="empty-state">La partida aun no comenzo.</div>`;
+  }
+
+  function renderPlayerEntry(game) {
+    return `
+      <div class="entry-shell">
+        <section class="entry-card">
+          <p class="eyebrow">Ingreso del participante</p>
+          <h2>Escribe tu nombre</h2>
+          <p class="entry-copy">Responderas ${game.questionCount} afirmaciones cortas para descubrir tu perfil de inteligencias.</p>
+          <form class="join-form" id="joinForm">
+            <input class="input input--entry" id="playerName" name="playerName" maxlength="24" placeholder="Ejemplo: Papa de Sofi" value="${escapeHtml(state.playerName)}" />
+            <button class="button button--primary" type="submit" ${state.joining ? "disabled" : ""}>Continuar</button>
+          </form>
+          <div class="entry-note">
+            <span>${game.intelligences.length} inteligencias</span>
+            <span>${game.questionCount} afirmaciones</span>
+            <span>escala 1 a 5</span>
+          </div>
+        </section>
+      </div>
+    `;
+  }
+
+  function renderPlayerWaiting(game, playerName, isConnecting) {
+    const creatorsLine = formatCreators(game.creators || []);
+    const statusText = isConnecting ? "Conectando a la sala" : "Esperando al admin";
+    const players = game.playerCount || 0;
+
+    return `
+      <div class="waiting-shell">
+        <section class="waiting-card">
+          <div class="status-pill">${escapeHtml(statusText)}</div>
+          <div class="loading-orb">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+          <h2>${escapeHtml(playerName || "Participante")}, ya casi</h2>
+          <p class="lead waiting-copy">
+            ${
+              isConnecting
+                ? "Estamos registrando tu nombre para sumarte a la experiencia."
+                : "Tu ingreso fue registrado. En cuanto el admin comience, veras la primera afirmacion en esta pantalla."
+            }
+          </p>
+
+          <div class="terminal-card">
+            ${renderTypeLine("Bienvenidos a Radar de Inteligencias", 38, 0.2)}
+            ${renderTypeLine(`Experiencia creada por ${creatorsLine}`, Math.max(34, `Experiencia creada por ${creatorsLine}`.length), 1.9)}
+          </div>
+
+          <div class="waiting-stats">
+            ${renderStatCard("Jugadores en sala", players)}
+            ${renderStatCard("Estado", isConnecting ? "Conectando" : "Listo")}
+          </div>
+        </section>
+      </div>
+    `;
   }
 
   function renderPlayerQuestion(game, me) {
@@ -271,14 +241,6 @@
           ${renderStatCard("Categoria", question.intelligenceLabel)}
           ${renderStatCard("Tu respuesta", selectedValue || "Sin marcar")}
         </section>
-
-        <section class="card">
-          <p class="eyebrow">Ayuda</p>
-          <p class="helper">
-            Marca del 1 al 5 cuanto te representa esta afirmacion.
-            ${selectedValue ? `Tu valor actual es ${selectedValue} y puedes cambiarlo antes de avanzar.` : "1 significa muy poco y 5 significa mucho."}
-          </p>
-        </section>
       </div>
     `;
   }
@@ -291,7 +253,7 @@
 
     return `
       <div class="scene-grid">
-        <section class="hero-card hero-card--result" style="--topic:${escapeHtml(topData?.color || "#ffd166")}">
+        <section class="hero-card hero-card--result" style="--topic:${escapeHtml(topData?.color || "#7da0ca")}">
           <div class="hero-card__content">
             <p class="eyebrow">Resultado final</p>
             <h2>${escapeHtml(me.name)}, este es tu perfil</h2>
@@ -313,6 +275,16 @@
           <div class="section-head">
             <div>
               <p class="eyebrow">Tu grafico</p>
+              <h3>Distribucion del perfil</h3>
+            </div>
+          </div>
+          ${renderProfilePie(game.intelligences, scores, percentages, topIntelligence)}
+        </section>
+
+        <section class="card">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Detalle</p>
               <h3>Resultado por inteligencia</h3>
             </div>
           </div>
@@ -632,6 +604,64 @@
     `;
   }
 
+  function renderProfilePie(intelligences, scores, percentages, topIntelligence) {
+    const gradient = buildPieGradient(intelligences, scores);
+
+    return `
+      <div class="pie-layout">
+        <div class="pie-shell">
+          <div class="pie-chart" style="background:${gradient}">
+            <div class="pie-chart__inner">
+              <span>Top</span>
+              <strong>${topIntelligence?.percentage || 0}%</strong>
+              <small>${escapeHtml(topIntelligence?.label || "Sin definir")}</small>
+            </div>
+          </div>
+        </div>
+        <div class="pie-legend">
+          ${intelligences
+            .map((item) => {
+              const score = scores[item.id] || 0;
+              const percentage = percentages[item.id] || 0;
+              return `
+                <div class="pie-legend__item">
+                  <span class="pie-legend__swatch" style="background:${escapeHtml(item.color)}"></span>
+                  <div>
+                    <strong>${escapeHtml(item.title)}</strong>
+                    <small>${score}/${item.maxScore} puntos - ${percentage}%</small>
+                  </div>
+                </div>
+              `;
+            })
+            .join("")}
+        </div>
+      </div>
+    `;
+  }
+
+  function buildPieGradient(intelligences, scores) {
+    const total = intelligences.reduce((sum, item) => sum + Number(scores[item.id] || 0), 0);
+    if (total <= 0) {
+      return "conic-gradient(#052659 0deg 360deg)";
+    }
+
+    let current = 0;
+    const segments = intelligences.map((item) => {
+      const value = Number(scores[item.id] || 0);
+      const span = (value / total) * 360;
+      const start = current;
+      const end = current + span;
+      current = end;
+      return `${item.color} ${start}deg ${end}deg`;
+    });
+
+    if (current < 360) {
+      segments.push(`${intelligences[intelligences.length - 1].color} ${current}deg 360deg`);
+    }
+
+    return `conic-gradient(${segments.join(",")})`;
+  }
+
   function renderChartItem(intelligence, score, percentage) {
     return `
       <div class="chart-item">
@@ -663,6 +693,24 @@
     `;
   }
 
+  function renderTypeLine(text, charCount, delaySeconds) {
+    return `
+      <p class="type-line" style="--chars:${charCount}; --delay:${delaySeconds}s;">
+        ${escapeHtml(text)}
+      </p>
+    `;
+  }
+
+  function formatCreators(creators) {
+    if (!creators.length) {
+      return "el equipo";
+    }
+    if (creators.length === 1) {
+      return creators[0];
+    }
+    return `${creators.slice(0, -1).join(", ")} y ${creators[creators.length - 1]}`;
+  }
+
   function bindPlayerEvents() {
     const form = document.getElementById("joinForm");
     if (form) {
@@ -675,6 +723,7 @@
           return;
         }
 
+        state.playerName = name;
         state.joining = true;
         render();
         try {
@@ -846,19 +895,19 @@
         return;
       }
       const now = audioContext.currentTime;
-      const notes = [196, 246.94, 293.66, 392];
+      const notes = [130.81, 164.81, 196, 261.63];
       notes.forEach((frequency, index) => {
         const oscillator = audioContext.createOscillator();
         const gain = audioContext.createGain();
         oscillator.type = index % 2 === 0 ? "triangle" : "sine";
         oscillator.frequency.value = frequency;
         gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.exponentialRampToValueAtTime(0.016, now + 0.22 + index * 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.8);
+        gain.gain.exponentialRampToValueAtTime(0.015, now + 0.25 + index * 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.9);
         oscillator.connect(gain);
         gain.connect(masterGain);
         oscillator.start(now);
-        oscillator.stop(now + 1.9);
+        oscillator.stop(now + 2);
       });
     }
 

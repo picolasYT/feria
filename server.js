@@ -3,7 +3,7 @@ const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 const { URL } = require("url");
-const { appTitle, appSubtitle, intelligences, questions, scaleOptions } = require("./data/game-config");
+const { appTitle, appSubtitle, creators, intelligences, questions, scaleOptions } = require("./data/game-config");
 
 const PORT = Number(process.env.PORT || 3000);
 const PUBLIC_DIR = path.join(__dirname, "public");
@@ -184,6 +184,7 @@ function getPublicState(role, playerId) {
   const base = {
     appTitle,
     appSubtitle,
+    creators,
     phase: gameState.phase,
     launchedAt: gameState.launchedAt,
     finishedAt: gameState.finishedAt,
@@ -346,6 +347,7 @@ async function handleApi(request, response, url) {
     return json(response, 200, {
       appTitle,
       appSubtitle,
+      creators,
       intelligences,
       scaleOptions,
       questionCount: questions.length
