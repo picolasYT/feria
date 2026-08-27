@@ -207,6 +207,8 @@ function getPublicState(role, playerId) {
           categoryHint: currentQuestion.categoryHint,
           intelligenceId: currentQuestion.intelligenceId,
           intelligenceLabel: currentQuestion.intelligenceLabel,
+          intelligenceDescription: currentQuestion.intelligenceDescription,
+          intelligenceColor: currentQuestion.intelligenceColor,
           statementIndex: currentQuestion.statementIndex,
           statementCount: currentQuestion.statementCount,
           scaleOptions,

@@ -44,11 +44,17 @@ La app ahora funciona como la hoja:
 - Cada jugador responde del `1` al `5`
 - El puntaje se suma por inteligencia
 - El porcentaje final se calcula sobre el maximo posible de esa inteligencia
+- Hay 5 afirmaciones por cada una de las 8 inteligencias
 
 ## Lo que ya viene cargado
 
-- Inteligencia fisica y cenestesica
-- Inteligencia musical
-- Inteligencia linguistica
+- Linguistica
+- Logico-matematica
+- Espacial
+- Musical
+- Corporal-cinestesica
+- Intrapersonal
+- Interpersonal
+- Naturalista
 
-La estructura ya esta lista para que agreguen las otras inteligencias siguiendo el mismo formato.
+La app ya queda lista para usar o para editar las afirmaciones si quieren afinarlas mas.

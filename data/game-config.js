@@ -2,112 +2,148 @@ const intelligences = [
   {
     id: "linguistic",
     label: "Linguistica",
-    title: "Inteligencia linguistica",
+    title: "Linguistica",
     color: "#ff7a59",
-    description: "Se expresa, recuerda y conecta mejor a traves de las palabras."
+    description: "Uso eficaz de las palabras, al hablar, leer o escribir."
   },
   {
     id: "logical",
     label: "Logico-matematica",
-    title: "Inteligencia logico-matematica",
-    color: "#49a5ff",
-    description: "Detecta patrones, secuencias y relaciones con facilidad."
+    title: "Logico-matematica",
+    color: "#56b7ff",
+    description: "Capacidad para resolver problemas, usar la logica y calcular con numeros."
   },
   {
     id: "spatial",
     label: "Espacial",
-    title: "Inteligencia espacial",
-    color: "#7d6bff",
-    description: "Piensa visualmente y entiende bien formas, imagenes y ubicaciones."
-  },
-  {
-    id: "bodily",
-    label: "Fisica y cenestesica",
-    title: "Inteligencia fisica y cenestesica",
-    color: "#ff5ca8",
-    description: "Aprende, se expresa y resuelve mejor desde el cuerpo y el movimiento."
+    title: "Espacial",
+    color: "#8b7bff",
+    description: "Habilidad para pensar en tres dimensiones y crear imagenes visuales."
   },
   {
     id: "musical",
     label: "Musical",
-    title: "Inteligencia musical",
+    title: "Musical",
     color: "#ffd166",
-    description: "Percibe ritmos, sonidos y matices musicales con sensibilidad."
+    description: "Facilidad para crear, tocar y apreciar tonos, ritmos y melodias."
   },
   {
-    id: "interpersonal",
-    label: "Interpersonal",
-    title: "Inteligencia interpersonal",
-    color: "#3dd598",
-    description: "Lee bien a otras personas y construye vinculos con facilidad."
+    id: "bodily",
+    label: "Corporal-cinestesica",
+    title: "Corporal-cinestesica",
+    color: "#ff5ca8",
+    description: "Control del cuerpo para expresar ideas, bailar o hacer deportes."
   },
   {
     id: "intrapersonal",
     label: "Intrapersonal",
-    title: "Inteligencia intrapersonal",
+    title: "Intrapersonal",
     color: "#ff9f1c",
-    description: "Se conoce, reflexiona y reconoce lo que siente."
+    description: "Capacidad para conocer, entender y regular las propias emociones."
+  },
+  {
+    id: "interpersonal",
+    label: "Interpersonal",
+    title: "Interpersonal",
+    color: "#32d6a0",
+    description: "Habilidad para comprender, empatizar y relacionarse bien con otras personas."
   },
   {
     id: "naturalist",
     label: "Naturalista",
-    title: "Inteligencia naturalista",
-    color: "#70e000",
-    description: "Observa detalles del entorno, la naturaleza y sus patrones."
+    title: "Naturalista",
+    color: "#6fdf6d",
+    description: "Destreza para observar, clasificar y entender el entorno y la naturaleza."
   }
 ];
 
 const scaleOptions = [
-  { value: 1, shortLabel: "1", label: "Muy poco" },
-  { value: 2, shortLabel: "2", label: "Poco" },
-  { value: 3, shortLabel: "3", label: "Medio" },
-  { value: 4, shortLabel: "4", label: "Bastante" },
-  { value: 5, shortLabel: "5", label: "Mucho" }
+  { value: 1, shortLabel: "1", label: "Muy poco", hint: "Casi nada" },
+  { value: 2, shortLabel: "2", label: "Poco", hint: "A veces no" },
+  { value: 3, shortLabel: "3", label: "Intermedio", hint: "Mas o menos" },
+  { value: 4, shortLabel: "4", label: "Bastante", hint: "Casi siempre" },
+  { value: 5, shortLabel: "5", label: "Mucho", hint: "Me representa mucho" }
 ];
 
-// Aqui pueden seguir agregando las otras 5 inteligencias con el mismo formato.
 const assessmentGroups = [
   {
-    intelligenceId: "bodily",
+    intelligenceId: "linguistic",
     statements: [
-      "Se destaca en uno o mas deportes.",
-      "Se mueve o esta inquieto cuando esta sentado mucho tiempo.",
-      "Imita muy bien los gestos y movimientos caracteristicos de otras personas.",
-      "Le encanta desarmar cosas y volver a armarlas.",
-      "Apenas ve algo, lo toca todo con las manos.",
-      "Le gusta correr, saltar, moverse rapidamente, brincar o luchar.",
-      "Demuestra destreza en artesania.",
-      "Tiene una manera dramatica de expresarse.",
-      "Manifiesta sensaciones fisicas diferentes mientras piensa o trabaja.",
-      "Disfruta trabajar con plastilina y otras experiencias tactiles."
+      "Encuentras con facilidad las palabras adecuadas para explicar una idea.",
+      "Disfrutas leer, escribir o contar historias.",
+      "Recuerdas nombres, frases o datos expresados con palabras.",
+      "Te gustan los juegos de palabras, rimas o chistes verbales.",
+      "Sueles comunicarte con claridad y convencer al hablar."
+    ]
+  },
+  {
+    intelligenceId: "logical",
+    statements: [
+      "Te atraen los acertijos, calculos o problemas para resolver.",
+      "Buscas patrones, causas y consecuencias al pensar una situacion.",
+      "Organizas la informacion en pasos, reglas o secuencias.",
+      "Disfrutas comparar opciones usando la logica.",
+      "Te sientes comodo trabajando con numeros o mediciones."
+    ]
+  },
+  {
+    intelligenceId: "spatial",
+    statements: [
+      "Imaginas con facilidad como se vera algo antes de hacerlo.",
+      "Lees mapas, planos o esquemas sin mucha dificultad.",
+      "Piensas mejor cuando ves dibujos, colores o diagramas.",
+      "Te gusta acomodar espacios o disenar visualmente.",
+      "Recuerdas formas, ubicaciones e imagenes con detalle."
     ]
   },
   {
     intelligenceId: "musical",
     statements: [
-      "Se da cuenta cuando la musica esta desentonada o suena mal.",
-      "Recuerda las melodias de las canciones.",
-      "Tiene buena voz para cantar.",
-      "Toca un instrumento musical o canta en un coro o algun otro grupo.",
-      "Canturrea sin darse cuenta.",
-      "Tamborilea ritmicamente sobre la mesa o escritorio mientras trabaja.",
-      "Es sensible a los ruidos ambientales, por ejemplo la lluvia sobre el techo.",
-      "Responde favorablemente cuando alguien pone musica."
+      "Reconoces cambios de ritmo, tono o melodia con facilidad.",
+      "Recuerdas canciones o melodias rapidamente.",
+      "Te gusta cantar, marcar el ritmo o seguir una musica.",
+      "Percibes cuando algo suena armonioso o desafinado.",
+      "La musica influye mucho en tu energia o estado de animo."
     ]
   },
   {
-    intelligenceId: "linguistic",
+    intelligenceId: "bodily",
     statements: [
-      "Para su edad, escribe mejor que el promedio.",
-      "Cuenta bromas y chistes o inventa cuentos increibles.",
-      "Tiene buena memoria para nombres, lugares, fechas y trivialidades.",
-      "Disfruta los juegos de palabras.",
-      "Disfruta leer libros.",
-      "Escribe las palabras correctamente.",
-      "Aprecia las rimas absurdas, ocurrencias y trabalenguas.",
-      "Le gusta escuchar la palabra hablada, como historias o comentarios en la radio.",
-      "Tiene buen vocabulario para su edad.",
-      "Se comunica con los demas de una manera marcadamente verbal."
+      "Aprendes mejor cuando puedes moverte o practicar con el cuerpo.",
+      "Tienes buena coordinacion para deportes, baile o actividades manuales.",
+      "Expresas ideas o emociones con gestos y movimiento.",
+      "Necesitas accion o movimiento para concentrarte mejor.",
+      "Te sientes comodo usando tus manos para construir, armar o crear."
+    ]
+  },
+  {
+    intelligenceId: "intrapersonal",
+    statements: [
+      "Reconoces con claridad lo que sientes en distintas situaciones.",
+      "Sueles reflexionar sobre tus decisiones y tus metas.",
+      "Necesitas momentos a solas para ordenar ideas o emociones.",
+      "Sabes que cosas te motivan y que cosas te incomodan.",
+      "Regulas bastante bien tus emociones cuando algo te afecta."
+    ]
+  },
+  {
+    intelligenceId: "interpersonal",
+    statements: [
+      "Percibes rapido como se sienten otras personas.",
+      "Te resulta natural escuchar, acompanar y empatizar.",
+      "Sueles mediar o ayudar cuando hay conflictos en un grupo.",
+      "Disfrutas trabajar en equipo y conectar con gente distinta.",
+      "Lees bien los gestos, tonos de voz o el clima social."
+    ]
+  },
+  {
+    intelligenceId: "naturalist",
+    statements: [
+      "Observas detalles de plantas, animales o cambios del entorno.",
+      "Te gusta estar en contacto con la naturaleza o espacios abiertos.",
+      "Notas diferencias entre especies, paisajes o fenomenos naturales.",
+      "Disfrutas clasificar, comparar o coleccionar elementos del ambiente.",
+      "Te interesan los temas relacionados con el cuidado del entorno."
     ]
   }
 ];
@@ -122,6 +158,8 @@ const questions = assessmentGroups.flatMap((group) => {
     categoryHint: intelligence.title,
     intelligenceId: group.intelligenceId,
     intelligenceLabel: intelligence.label,
+    intelligenceDescription: intelligence.description,
+    intelligenceColor: intelligence.color,
     statementIndex: index + 1,
     statementCount: group.statements.length,
     scaleMax: 5
@@ -145,18 +183,16 @@ for (const question of questions) {
   bucket.maxScore += question.scaleMax;
 }
 
-const activeIntelligences = intelligences
-  .filter((item) => intelligenceStats[item.id].questionCount > 0)
-  .map((item) => ({
-    ...item,
-    questionCount: intelligenceStats[item.id].questionCount,
-    maxScore: intelligenceStats[item.id].maxScore,
-    multiplier: Number((100 / intelligenceStats[item.id].maxScore).toFixed(2))
-  }));
+const activeIntelligences = intelligences.map((item) => ({
+  ...item,
+  questionCount: intelligenceStats[item.id].questionCount,
+  maxScore: intelligenceStats[item.id].maxScore,
+  multiplier: Number((100 / intelligenceStats[item.id].maxScore).toFixed(2))
+}));
 
 module.exports = {
   appTitle: "Radar de Inteligencias",
-  appSubtitle: "Trivia en vivo con escala del 1 al 5 para descubrir perfiles de inteligencias multiples",
+  appSubtitle: "40 afirmaciones rapidas para descubrir el perfil mas fuerte de cada persona",
   intelligences: activeIntelligences,
   scaleOptions,
   questions

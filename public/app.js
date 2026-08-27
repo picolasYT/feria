@@ -42,13 +42,7 @@
   }
 
   function saveStoredPlayer(playerId, playerName) {
-    localStorage.setItem(
-      storageKey,
-      JSON.stringify({
-        playerId,
-        playerName
-      })
-    );
+    localStorage.setItem(storageKey, JSON.stringify({ playerId, playerName }));
   }
 
   function fetchInitialState() {
@@ -59,12 +53,8 @@
 
     fetch(url)
       .then((response) => response.json())
-      .then((payload) => {
-        applyState(payload);
-      })
-      .catch(() => {
-        renderError("No se pudo cargar el estado inicial.");
-      });
+      .then((payload) => applyState(payload))
+      .catch(() => renderError("No se pudo cargar el estado inicial."));
   }
 
   function initRealtime() {
@@ -119,118 +109,115 @@
   }
 
   function renderError(message) {
-    if (!appRoot) {
-      return;
-    }
     appRoot.innerHTML = `<div class="empty-state">${escapeHtml(message)}</div>`;
   }
 
   function renderPlayer() {
     const game = state.game;
     const me = game.me || state.me;
-    const currentQuestion = game.currentQuestion;
-    const selectedValue = Number(me?.answers?.[currentQuestion?.id] || 0);
 
     if (!state.playerId || !me) {
       return `
-        <div class="app-grid">
-          <div class="card card--hero">
-            <p class="eyebrow">Paso 1</p>
-            <h2>Unete a la partida</h2>
-            <p class="helper">Cada papa entra desde su celular, pone su nombre y responde las afirmaciones del 1 al 5.</p>
-          </div>
-          <form class="join-form" id="joinForm">
-            <input class="input" id="playerName" name="playerName" maxlength="24" placeholder="Ejemplo: Papa de Sofi" value="${escapeHtml(state.playerName)}" />
-            <button class="button" type="submit" ${state.joining ? "disabled" : ""}>Entrar a la sala</button>
-          </form>
-          <div class="stat-row">
-            ${renderStat("Jugadores en sala", game.playerCount)}
-            ${renderStat("Afirmaciones", game.questionCount)}
-            ${renderStat("Inteligencias cargadas", game.intelligences.length)}
-          </div>
+        <div class="scene-grid">
+          <section class="hero-card">
+            <div class="hero-card__content">
+              <p class="eyebrow">Experiencia en vivo</p>
+              <h2>Descubre tu radar personal</h2>
+              <p class="lead">
+                Una experiencia rapida, visual y dinamica para descubrir cual de las 8 inteligencias
+                se destaca mas en cada persona.
+              </p>
+              <div class="hero-card__stats">
+                ${renderMiniStat("8", "inteligencias")}
+                ${renderMiniStat(String(game.questionCount), "afirmaciones")}
+                ${renderMiniStat("1-5", "escala")}
+              </div>
+            </div>
+            <div class="hero-card__aside">
+              <p class="eyebrow">Como funciona</p>
+              <p class="helper">Entras con tu nombre, esperas al admin y luego respondes afirmaciones del 1 al 5.</p>
+              <p class="helper">Al final recibes un grafico con tus porcentajes por inteligencia.</p>
+            </div>
+          </section>
+
+          <section class="card card--form">
+            <p class="eyebrow">Ingresar</p>
+            <form class="join-form" id="joinForm">
+              <input class="input" id="playerName" name="playerName" maxlength="24" placeholder="Ejemplo: Papa de Sofi" value="${escapeHtml(state.playerName)}" />
+              <button class="button button--primary" type="submit" ${state.joining ? "disabled" : ""}>Entrar a la sala</button>
+            </form>
+          </section>
+
+          <section class="overview-grid">
+            ${renderStatCard("Jugadores en sala", game.playerCount)}
+            ${renderStatCard("Afirmaciones", game.questionCount)}
+            ${renderStatCard("Categorias", game.intelligences.length)}
+          </section>
+
+          <section class="card">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">Las 8 inteligencias</p>
+                <h3>Vista general</h3>
+              </div>
+            </div>
+            <div class="intelligence-grid">
+              ${game.intelligences.map((item) => renderIntelligenceCard(item)).join("")}
+            </div>
+          </section>
         </div>
       `;
     }
 
     if (game.phase === "lobby") {
       return `
-        <div class="app-grid">
-          <div class="card card--hero">
-            <p class="eyebrow">Sala lista</p>
-            <h2>${escapeHtml(me.name)}, ya estas dentro</h2>
-            <p class="lead">Espera a que el admin comience. Cuando arranque, iras viendo una afirmacion por vez con escala del 1 al 5.</p>
-          </div>
-          <div class="stat-row">
-            ${renderStat("Jugadores conectados", game.playerCount)}
-            ${renderStat("Tu avance", `${me.answeredCount || 0}/${game.questionCount}`)}
-            ${renderStat("Inteligencias activas", game.intelligences.length)}
-          </div>
-          <div class="card">
-            <p class="eyebrow">Participantes</p>
-            ${
-              game.playerCount
-                ? `<div class="player-list">${(game.players || [])
-                    .map(
-                      (player) => `
-                        <div class="player-pill">
-                          <div class="${player.online ? "online-dot" : "offline-dot"}"></div>
-                          <strong>${escapeHtml(player.name)}</strong>
-                          <span class="muted">${player.online ? "En linea" : "Desconectado"}</span>
-                        </div>
-                      `
-                    )
-                    .join("")}</div>`
-                : `<div class="empty-state">Todavia no hay jugadores en sala.</div>`
-            }
-          </div>
+        <div class="scene-grid">
+          <section class="hero-card hero-card--compact">
+            <div class="hero-card__content">
+              <p class="eyebrow">Sala lista</p>
+              <h2>${escapeHtml(me.name)}, ya estas dentro</h2>
+              <p class="lead">Cuando el admin comience, iras respondiendo 40 afirmaciones cortas del 1 al 5.</p>
+            </div>
+            <div class="hero-card__stats">
+              ${renderMiniStat(String(game.playerCount), "jugadores")}
+              ${renderMiniStat(`${me.answeredCount || 0}/${game.questionCount}`, "avance")}
+              ${renderMiniStat("En espera", "estado")}
+            </div>
+          </section>
+
+          <section class="split-grid">
+            <div class="card">
+              <div class="section-head">
+                <div>
+                  <p class="eyebrow">Participantes</p>
+                  <h3>Quienes ya entraron</h3>
+                </div>
+              </div>
+              ${
+                game.playerCount
+                  ? `<div class="player-stack">${(game.players || []).map((player) => renderPlayerPill(player)).join("")}</div>`
+                  : `<div class="empty-state">Todavia no hay jugadores en sala.</div>`
+              }
+            </div>
+
+            <div class="card">
+              <div class="section-head">
+                <div>
+                  <p class="eyebrow">Categorias</p>
+                  <h3>Lo que se va a medir</h3>
+                </div>
+              </div>
+              <div class="intelligence-grid intelligence-grid--tight">
+                ${game.intelligences.map((item) => renderIntelligenceCard(item)).join("")}
+              </div>
+            </div>
+          </section>
         </div>
       `;
     }
 
-    if (game.phase === "question" && currentQuestion) {
-      const answeredPlayers = currentQuestion.progress?.answeredPlayers || 0;
-      const progress = game.playerCount > 0 ? Math.round((answeredPlayers / game.playerCount) * 100) : 0;
-      return `
-        <div class="app-grid">
-          <div class="card question-card card--hero">
-            <span class="question-label">Afirmacion ${game.currentQuestionIndex + 1} / ${game.questionCount}</span>
-            <h2>${escapeHtml(currentQuestion.prompt)}</h2>
-            <p class="muted">${escapeHtml(currentQuestion.categoryHint)} · item ${currentQuestion.statementIndex}/${currentQuestion.statementCount}</p>
-            <div class="progress-bar"><span style="width:${progress}%"></span></div>
-            <p class="muted">${answeredPlayers} de ${game.playerCount} jugadores ya respondieron.</p>
-          </div>
-          <div class="scale-legend">
-            ${currentQuestion.scaleOptions
-              .map(
-                (option) => `
-                  <div class="scale-legend__item">
-                    <strong>${option.shortLabel}</strong>
-                    <span>${escapeHtml(option.label)}</span>
-                  </div>
-                `
-              )
-              .join("")}
-          </div>
-          <div class="scale-grid">
-            ${currentQuestion.scaleOptions
-              .map((option) => renderScaleButton(option, selectedValue))
-              .join("")}
-          </div>
-          <div class="card">
-            <p class="eyebrow">Tu estado</p>
-            <div class="stat-row">
-              ${renderStat("Nombre", me.name)}
-              ${renderStat("Categoria", currentQuestion.intelligenceLabel)}
-              ${renderStat("Respuesta", selectedValue || "Sin marcar")}
-            </div>
-            ${
-              selectedValue
-                ? `<p class="feedback">Tu respuesta quedo registrada con valor ${selectedValue}. Puedes cambiarla antes de que el admin pase a la siguiente afirmacion.</p>`
-                : `<p class="helper">Marca del 1 al 5 cuanto te representa esta afirmacion: 1 es muy poco y 5 es mucho.</p>`
-            }
-          </div>
-        </div>
-      `;
+    if (game.phase === "question" && game.currentQuestion) {
+      return renderPlayerQuestion(game, me);
     }
 
     if (game.phase === "results") {
@@ -240,249 +227,362 @@
     return `<div class="empty-state">La partida aun no comenzo.</div>`;
   }
 
+  function renderPlayerQuestion(game, me) {
+    const question = game.currentQuestion;
+    const selectedValue = Number(me?.answers?.[question.id] || 0);
+    const answeredPlayers = question.progress?.answeredPlayers || 0;
+    const responseProgress = game.playerCount > 0 ? Math.round((answeredPlayers / game.playerCount) * 100) : 0;
+
+    return `
+      <div class="scene-grid">
+        <section class="question-hero" style="--topic:${escapeHtml(question.intelligenceColor)}">
+          <div class="question-hero__main">
+            <p class="eyebrow">Categoria actual</p>
+            <div class="topic-chip" style="--topic:${escapeHtml(question.intelligenceColor)}">${escapeHtml(question.categoryHint)}</div>
+            <h2>${escapeHtml(question.prompt)}</h2>
+            <p class="lead">${escapeHtml(question.intelligenceDescription)}</p>
+          </div>
+          <div class="question-hero__side">
+            <div class="meter-card">
+              <span class="meter-card__label">Afirmacion</span>
+              <strong>${game.currentQuestionIndex + 1}/${game.questionCount}</strong>
+              <small>Item ${question.statementIndex}/${question.statementCount}</small>
+            </div>
+            <div class="meter-card">
+              <span class="meter-card__label">Sala</span>
+              <strong>${answeredPlayers}/${game.playerCount}</strong>
+              <small>ya respondieron</small>
+            </div>
+          </div>
+          <div class="progress-bar progress-bar--hero"><span style="width:${responseProgress}%"></span></div>
+        </section>
+
+        <section class="card">
+          <div class="scale-band">
+            ${question.scaleOptions.map((option) => renderScaleLegendCard(option)).join("")}
+          </div>
+          <div class="scale-grid scale-grid--answer">
+            ${question.scaleOptions.map((option) => renderScaleButton(option, selectedValue)).join("")}
+          </div>
+        </section>
+
+        <section class="overview-grid">
+          ${renderStatCard("Tu nombre", me.name)}
+          ${renderStatCard("Categoria", question.intelligenceLabel)}
+          ${renderStatCard("Tu respuesta", selectedValue || "Sin marcar")}
+        </section>
+
+        <section class="card">
+          <p class="eyebrow">Ayuda</p>
+          <p class="helper">
+            Marca del 1 al 5 cuanto te representa esta afirmacion.
+            ${selectedValue ? `Tu valor actual es ${selectedValue} y puedes cambiarlo antes de avanzar.` : "1 significa muy poco y 5 significa mucho."}
+          </p>
+        </section>
+      </div>
+    `;
+  }
+
   function renderPlayerResults(game, me) {
     const percentages = me?.percentages || {};
     const scores = me?.scores || {};
     const topIntelligence = me?.topIntelligence;
+    const topData = game.intelligences.find((item) => item.id === topIntelligence?.id);
 
     return `
-      <div class="app-grid">
-        <div class="card card--hero">
-          <p class="eyebrow">Resultado final</p>
-          <h2>${escapeHtml(me.name)}, tu radar ya esta listo</h2>
-          <p class="lead">
-            Tu inteligencia mas marcada fue
-            <span class="highlight">${escapeHtml(topIntelligence?.label || "Sin definir")}</span>
-            con ${topIntelligence?.percentage || 0}%.
-          </p>
-        </div>
-        <div class="card">
-          <p class="eyebrow">Grafico personal</p>
+      <div class="scene-grid">
+        <section class="hero-card hero-card--result" style="--topic:${escapeHtml(topData?.color || "#ffd166")}">
+          <div class="hero-card__content">
+            <p class="eyebrow">Resultado final</p>
+            <h2>${escapeHtml(me.name)}, este es tu perfil</h2>
+            <p class="lead">
+              Tu inteligencia mas alta fue
+              <strong>${escapeHtml(topIntelligence?.label || "Sin definir")}</strong>
+              con ${topIntelligence?.percentage || 0}%.
+            </p>
+          </div>
+          <div class="hero-card__aside">
+            <div class="score-highlight">
+              <span>Perfil dominante</span>
+              <strong>${topIntelligence?.percentage || 0}%</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Tu grafico</p>
+              <h3>Resultado por inteligencia</h3>
+            </div>
+          </div>
           <div class="chart-list">
             ${game.intelligences
               .map((item) => renderChartItem(item, scores[item.id] || 0, percentages[item.id] || 0))
               .join("")}
           </div>
-        </div>
-        <div class="card">
-          <p class="eyebrow">Top general</p>
+        </section>
+
+        <section class="card">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Ranking final</p>
+              <h3>Top general</h3>
+            </div>
+          </div>
           <div class="leaderboard">
             ${game.leaderboard.map((entry, index) => renderLeaderCard(entry, index + 1)).join("")}
           </div>
-        </div>
+        </section>
       </div>
     `;
   }
 
   function renderAdmin() {
     const game = state.game;
-    const currentQuestion = game.currentQuestion;
-    const answeredPlayers = currentQuestion?.progress?.answeredPlayers || 0;
+    const question = game.currentQuestion;
+    const answeredPlayers = question?.progress?.answeredPlayers || 0;
 
     return `
-      <div class="app-grid admin-grid">
-        <div class="app-grid">
-          <div class="card card--hero">
-            <p class="eyebrow">Panel de partida</p>
+      <div class="scene-grid">
+        <section class="hero-card hero-card--admin">
+          <div class="hero-card__content">
+            <p class="eyebrow">Panel admin</p>
             <h2>${escapeHtml(game.appTitle)}</h2>
-            <p class="helper">${escapeHtml(game.appSubtitle)}</p>
+            <p class="lead">${escapeHtml(game.appSubtitle)}</p>
           </div>
-          <div class="card admin-actions">
-            <p class="eyebrow">Controles</p>
+          <div class="hero-card__aside">
             <div class="button-row">
-              <button class="button" type="button" data-admin-action="start">Comenzar partida</button>
-              <button class="button button--secondary" type="button" data-admin-action="next">
-                ${game.phase === "question" && game.currentQuestionIndex === game.questionCount - 1 ? "Cerrar y ver ranking" : "Siguiente afirmacion"}
+              <button class="button button--primary" type="button" data-admin-action="start">Comenzar</button>
+              <button class="button button--ghost" type="button" data-admin-action="next">
+                ${game.phase === "question" && game.currentQuestionIndex === game.questionCount - 1 ? "Cerrar ranking" : "Siguiente"}
               </button>
-              <button class="button button--secondary" type="button" data-open-present>Modo presentar</button>
-              <button class="button button--danger" type="button" data-admin-action="reset">Reiniciar desde 0</button>
+              <button class="button button--ghost" type="button" data-open-present>Presentar</button>
+              <button class="button button--danger" type="button" data-admin-action="reset">Reiniciar</button>
             </div>
-            <div class="meta-row">
-              ${renderStat("Jugadores", game.playerCount)}
-              ${renderStat("Estado", formatPhase(game.phase))}
-              ${renderStat(
-                "Afirmacion actual",
-                game.phase === "question" ? `${game.currentQuestionIndex + 1}/${game.questionCount}` : "--"
-              )}
-              ${renderStat("Respuestas ahora", currentQuestion ? `${answeredPlayers}/${game.playerCount}` : "--")}
-            </div>
-            <p class="footer-note">
-              La estructura ya queda lista para seguir cargando las otras inteligencias con el mismo formato de hoja.
-            </p>
           </div>
-          ${
-            currentQuestion
-              ? `
-                <div class="card">
-                  <p class="eyebrow">Afirmacion en curso</p>
-                  <div class="question-card">
-                    <span class="question-label">Afirmacion ${game.currentQuestionIndex + 1} / ${game.questionCount}</span>
-                    <h2>${escapeHtml(currentQuestion.prompt)}</h2>
-                    <p class="muted">${escapeHtml(currentQuestion.categoryHint)} · item ${currentQuestion.statementIndex}/${currentQuestion.statementCount}</p>
-                    <div class="progress-bar">
-                      <span style="width:${game.playerCount ? Math.round((answeredPlayers / game.playerCount) * 100) : 0}%"></span>
-                    </div>
-                    <div class="scale-stats-grid">
-                      ${currentQuestion.scaleOptions
+        </section>
+
+        <section class="overview-grid overview-grid--admin">
+          ${renderStatCard("Jugadores", game.playerCount)}
+          ${renderStatCard("Estado", formatPhase(game.phase))}
+          ${renderStatCard("Afirmacion", game.phase === "question" ? `${game.currentQuestionIndex + 1}/${game.questionCount}` : "--")}
+          ${renderStatCard("Respuestas", question ? `${answeredPlayers}/${game.playerCount}` : "--")}
+        </section>
+
+        <section class="split-grid split-grid--admin">
+          <div class="card">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">Monitor</p>
+                <h3>${question ? "Afirmacion actual" : "Esperando inicio"}</h3>
+              </div>
+            </div>
+            ${
+              question
+                ? `
+                  <div class="question-monitor" style="--topic:${escapeHtml(question.intelligenceColor)}">
+                    <div class="topic-chip" style="--topic:${escapeHtml(question.intelligenceColor)}">${escapeHtml(question.categoryHint)}</div>
+                    <h3>${escapeHtml(question.prompt)}</h3>
+                    <p class="helper">${escapeHtml(question.intelligenceDescription)}</p>
+                    <div class="progress-bar"><span style="width:${game.playerCount ? Math.round((answeredPlayers / game.playerCount) * 100) : 0}%"></span></div>
+                    <div class="scale-summary-grid">
+                      ${question.scaleOptions
                         .map((option) => {
-                          const count = currentQuestion.progress?.counts?.[option.value] || 0;
+                          const count = question.progress?.counts?.[option.value] || 0;
                           const width = game.playerCount ? Math.round((count / game.playerCount) * 100) : 0;
                           return renderScaleSummaryCard(option, count, width);
                         })
                         .join("")}
                     </div>
                   </div>
-                </div>
-              `
-              : `
-                <div class="card">
-                  <p class="eyebrow">Afirmacion en curso</p>
-                  <div class="empty-state">Cuando comiences la partida, aqui veras la distribucion de respuestas del 1 al 5.</div>
-                </div>
-              `
-          }
-          ${
-            game.phase === "results"
-              ? `
-                <div class="card">
-                  <p class="eyebrow">Ranking final</p>
-                  <div class="leaderboard">
-                    ${game.leaderboard.map((entry, index) => renderLeaderCard(entry, index + 1)).join("")}
-                  </div>
-                </div>
-              `
-              : ""
-          }
-        </div>
-        <div class="app-grid">
-          <div class="card">
-            <p class="eyebrow">Jugadores actuales</p>
-            ${
-              game.playerCount
-                ? `<div class="player-list">${(game.players || [])
-                    .map(
-                      (player) => `
-                        <div class="player-pill">
-                          <div class="${player.online ? "online-dot" : "offline-dot"}"></div>
-                          <strong>${escapeHtml(player.name)}</strong>
-                          <span class="muted">${player.completed ? "Termino todo" : `${player.answeredCount}/${game.questionCount} respuestas`}</span>
-                        </div>
-                      `
-                    )
-                    .join("")}</div>`
-                : `<div class="empty-state">Todavia no entro nadie. Comparte la URL principal para que los papas se sumen.</div>`
+                `
+                : `<div class="empty-state">Pulsa "Comenzar" cuando todos los jugadores esten listos.</div>`
             }
           </div>
-          <div class="card">
-            <p class="eyebrow">Carga actual</p>
-            <div class="chart-list">
-              ${game.intelligences
-                .map(
-                  (item) => `
-                    <div class="mini-detail">
-                      <strong>${escapeHtml(item.title)}</strong>
-                      <span class="muted">${item.questionCount} items · maximo ${item.maxScore} puntos · factor x${item.multiplier}</span>
-                    </div>
-                  `
-                )
-                .join("")}
+
+          <div class="stack-grid">
+            <div class="card">
+              <div class="section-head">
+                <div>
+                  <p class="eyebrow">Jugadores</p>
+                  <h3>Estado actual</h3>
+                </div>
+              </div>
+              ${
+                game.playerCount
+                  ? `<div class="player-stack">${(game.players || []).map((player) => renderPlayerPill(player, game.questionCount)).join("")}</div>`
+                  : `<div class="empty-state">Todavia no entro nadie. Comparte la URL principal.</div>`
+              }
+            </div>
+
+            <div class="card">
+              <div class="section-head">
+                <div>
+                  <p class="eyebrow">Mapa de categorias</p>
+                  <h3>5 afirmaciones por inteligencia</h3>
+                </div>
+              </div>
+              <div class="intelligence-grid intelligence-grid--tight">
+                ${game.intelligences.map((item) => renderIntelligenceCard(item, true)).join("")}
+              </div>
             </div>
           </div>
-          <div class="card">
-            <p class="eyebrow">Como usarlo</p>
-            <p class="helper">1. Comparte la pagina principal para que entren desde el celular.</p>
-            <p class="helper">2. Espera a ver los nombres en esta lista.</p>
-            <p class="helper">3. Pulsa "Comenzar partida".</p>
-            <p class="helper">4. Cada afirmacion se responde del 1 al 5.</p>
-            <p class="helper">5. Al final cada jugador ve su porcentaje por inteligencia.</p>
-          </div>
-        </div>
+        </section>
+
+        ${
+          game.phase === "results"
+            ? `
+              <section class="card">
+                <div class="section-head">
+                  <div>
+                    <p class="eyebrow">Resultados</p>
+                    <h3>Ranking final</h3>
+                  </div>
+                </div>
+                <div class="leaderboard">
+                  ${game.leaderboard.map((entry, index) => renderLeaderCard(entry, index + 1)).join("")}
+                </div>
+              </section>
+            `
+            : ""
+        }
       </div>
     `;
   }
 
   function renderPresent() {
     const game = state.game;
-    const currentQuestion = game.currentQuestion;
+    const question = game.currentQuestion;
 
     if (game.phase === "lobby") {
       return `
-        <div class="present-grid">
-          <div class="card card--hero present-question">
-            <p class="eyebrow">Esperando inicio</p>
-            <h1>${escapeHtml(game.appTitle)}</h1>
-            <p class="lead">${escapeHtml(game.appSubtitle)}</p>
-          </div>
-          <div class="present-stats">
-            ${renderStat("Jugadores en sala", game.playerCount)}
-            ${renderStat("Afirmaciones", game.questionCount)}
-            ${renderStat("Inteligencias activas", game.intelligences.length)}
-          </div>
-          <div class="card">
-            <p class="eyebrow">Quienes ya estan</p>
-            ${
-              game.playerCount
-                ? `<div class="player-list">${(game.players || [])
-                    .map(
-                      (player) => `
-                        <div class="player-pill">
-                          <strong>${escapeHtml(player.name)}</strong>
-                          <span class="muted">${player.online ? "Conectado" : "En espera"}</span>
-                        </div>
-                      `
-                    )
-                    .join("")}</div>`
-                : `<div class="empty-state">Todavia no hay jugadores conectados.</div>`
-            }
-          </div>
+        <div class="scene-grid scene-grid--present">
+          <section class="hero-card hero-card--present">
+            <div class="hero-card__content">
+              <p class="eyebrow">Pantalla principal</p>
+              <h1>${escapeHtml(game.appTitle)}</h1>
+              <p class="lead">${escapeHtml(game.appSubtitle)}</p>
+            </div>
+            <div class="hero-card__stats">
+              ${renderMiniStat(String(game.playerCount), "jugadores")}
+              ${renderMiniStat(String(game.questionCount), "afirmaciones")}
+              ${renderMiniStat(String(game.intelligences.length), "categorias")}
+            </div>
+          </section>
+          <section class="card">
+            <div class="intelligence-grid">
+              ${game.intelligences.map((item) => renderIntelligenceCard(item)).join("")}
+            </div>
+          </section>
         </div>
       `;
     }
 
-    if (game.phase === "question" && currentQuestion) {
-      const answeredPlayers = currentQuestion.progress?.answeredPlayers || 0;
+    if (game.phase === "question" && question) {
+      const answeredPlayers = question.progress?.answeredPlayers || 0;
+      const responseProgress = game.playerCount > 0 ? Math.round((answeredPlayers / game.playerCount) * 100) : 0;
       return `
-        <div class="present-stage">
-          <div class="card card--hero present-question">
-            <p class="eyebrow">${escapeHtml(currentQuestion.categoryHint)}</p>
-            <span class="question-label">Afirmacion ${game.currentQuestionIndex + 1} / ${game.questionCount}</span>
-            <h1>${escapeHtml(currentQuestion.prompt)}</h1>
-            <p class="lead">Item ${currentQuestion.statementIndex} de ${currentQuestion.statementCount}</p>
-            <div class="progress-bar"><span style="width:${game.playerCount ? Math.round((answeredPlayers / game.playerCount) * 100) : 0}%"></span></div>
-            <p class="lead">${answeredPlayers} de ${game.playerCount} jugadores ya respondieron.</p>
-          </div>
-          <div class="scale-grid scale-grid--present">
-            ${currentQuestion.scaleOptions
+        <div class="scene-grid scene-grid--present">
+          <section class="question-hero question-hero--present" style="--topic:${escapeHtml(question.intelligenceColor)}">
+            <div class="question-hero__main">
+              <p class="eyebrow">${escapeHtml(question.categoryHint)}</p>
+              <h1>${escapeHtml(question.prompt)}</h1>
+              <p class="lead">${escapeHtml(question.intelligenceDescription)}</p>
+            </div>
+            <div class="question-hero__side">
+              <div class="meter-card">
+                <span class="meter-card__label">Item</span>
+                <strong>${question.statementIndex}/${question.statementCount}</strong>
+                <small>de esta categoria</small>
+              </div>
+              <div class="meter-card">
+                <span class="meter-card__label">Total</span>
+                <strong>${game.currentQuestionIndex + 1}/${game.questionCount}</strong>
+                <small>de la experiencia</small>
+              </div>
+            </div>
+            <div class="progress-bar progress-bar--hero"><span style="width:${responseProgress}%"></span></div>
+          </section>
+
+          <section class="scale-grid scale-grid--present">
+            ${question.scaleOptions
               .map(
                 (option) => `
-                  <div class="scale-button scale-button--display">
+                  <div class="scale-button scale-button--display" data-value="${option.value}">
                     <strong>${option.shortLabel}</strong>
                     <span>${escapeHtml(option.label)}</span>
+                    <small>${escapeHtml(option.hint)}</small>
                   </div>
                 `
               )
               .join("")}
-          </div>
+          </section>
         </div>
       `;
     }
 
     if (game.phase === "results") {
       return `
-        <div class="present-grid">
-          <div class="card card--hero present-question">
-            <p class="eyebrow">Ranking final</p>
-            <h1>Top de inteligencias</h1>
-            <p class="lead">Cada papa ya puede ver en su celular sus porcentajes finales por categoria.</p>
-          </div>
-          <div class="present-podium">
-            ${game.leaderboard.slice(0, 6).map((entry, index) => renderLeaderCard(entry, index + 1)).join("")}
-          </div>
+        <div class="scene-grid scene-grid--present">
+          <section class="hero-card hero-card--present">
+            <div class="hero-card__content">
+              <p class="eyebrow">Cierre final</p>
+              <h1>Ranking de perfiles</h1>
+              <p class="lead">Cada jugador ya puede ver en su celular el porcentaje obtenido en cada inteligencia.</p>
+            </div>
+          </section>
+          <section class="leaderboard leaderboard--present">
+            ${game.leaderboard.slice(0, 8).map((entry, index) => renderLeaderCard(entry, index + 1)).join("")}
+          </section>
         </div>
       `;
     }
 
     return `<div class="empty-state">La partida aun no comenzo.</div>`;
+  }
+
+  function renderPlayerPill(player, totalQuestions) {
+    const status = player.completed
+      ? "Completado"
+      : totalQuestions
+        ? `${player.answeredCount}/${totalQuestions} respuestas`
+        : player.online
+          ? "En linea"
+          : "Desconectado";
+
+    return `
+      <div class="player-pill">
+        <div class="player-pill__row">
+          <div class="${player.online ? "online-dot" : "offline-dot"}"></div>
+          <strong>${escapeHtml(player.name)}</strong>
+        </div>
+        <span class="muted">${escapeHtml(status)}</span>
+      </div>
+    `;
+  }
+
+  function renderIntelligenceCard(item, compact) {
+    return `
+      <article class="intelligence-card ${compact ? "intelligence-card--compact" : ""}" style="--topic:${escapeHtml(item.color)}">
+        <span class="intelligence-card__bar"></span>
+        <div class="intelligence-card__head">
+          <h4>${escapeHtml(item.title)}</h4>
+          <span>${item.questionCount} x 5</span>
+        </div>
+        <p>${escapeHtml(item.description)}</p>
+      </article>
+    `;
+  }
+
+  function renderScaleLegendCard(option) {
+    return `
+      <div class="scale-legend-card" data-value="${option.value}">
+        <strong>${option.shortLabel}</strong>
+        <span>${escapeHtml(option.label)}</span>
+        <small>${escapeHtml(option.hint)}</small>
+      </div>
+    `;
   }
 
   function renderScaleButton(option, selectedValue) {
@@ -491,27 +591,26 @@
       <button
         class="scale-button ${selectedClass}"
         type="button"
+        data-value="${option.value}"
         data-answer-value="${option.value}"
         ${state.answering ? "disabled" : ""}
       >
         <strong>${option.shortLabel}</strong>
         <span>${escapeHtml(option.label)}</span>
+        <small>${escapeHtml(option.hint)}</small>
       </button>
     `;
   }
 
   function renderScaleSummaryCard(option, count, width) {
     return `
-      <div class="leader-card">
-        <div class="leader-card__top">
-          <div>
-            <p class="eyebrow">Valor ${option.shortLabel}</p>
-            <h3>${escapeHtml(option.label)}</h3>
-          </div>
-          <div class="leader-rank">${option.shortLabel}</div>
+      <div class="summary-card" data-value="${option.value}">
+        <div class="summary-card__row">
+          <strong>${option.shortLabel}</strong>
+          <span>${escapeHtml(option.label)}</span>
         </div>
         <div class="mini-meter"><span style="width:${width}%"></span></div>
-        <p class="helper">${count} respuestas</p>
+        <small>${count} respuestas</small>
       </div>
     `;
   }
@@ -526,9 +625,9 @@
           </div>
           <div class="leader-rank">${rank}</div>
         </div>
-        <p class="muted">Destaca en <strong>${escapeHtml(entry.dominantIntelligence)}</strong></p>
+        <p class="muted">Perfil mas fuerte: <strong>${escapeHtml(entry.dominantIntelligence)}</strong></p>
         <div class="mini-meter"><span style="width:${entry.dominantPercentage}%"></span></div>
-        <p class="helper">${entry.dominantPercentage}% de afinidad en su categoria mas alta</p>
+        <p class="helper">${entry.dominantPercentage}% en su categoria mas alta</p>
       </article>
     `;
   }
@@ -538,19 +637,28 @@
       <div class="chart-item">
         <div class="chart-item__meta">
           <strong>${escapeHtml(intelligence.title)}</strong>
-          <span>${score}/${intelligence.maxScore} · ${percentage}%</span>
+          <span>${score}/${intelligence.maxScore} - ${percentage}%</span>
         </div>
         <div class="chart-bar"><span style="width:${percentage}%; color:${escapeHtml(intelligence.color)}; background:${escapeHtml(intelligence.color)};"></span></div>
-        <p class="muted">Factor de conversion: x${intelligence.multiplier} · ${escapeHtml(intelligence.description)}</p>
+        <p class="muted">${escapeHtml(intelligence.description)}</p>
       </div>
     `;
   }
 
-  function renderStat(label, value) {
+  function renderMiniStat(value, label) {
     return `
-      <div class="stat">
-        <span class="stat__label">${escapeHtml(label)}</span>
-        <span class="stat__value">${escapeHtml(value)}</span>
+      <div class="mini-stat">
+        <strong>${escapeHtml(value)}</strong>
+        <span>${escapeHtml(label)}</span>
+      </div>
+    `;
+  }
+
+  function renderStatCard(label, value) {
+    return `
+      <div class="stat-card">
+        <span class="stat-card__label">${escapeHtml(label)}</span>
+        <strong class="stat-card__value">${escapeHtml(value)}</strong>
       </div>
     `;
   }
@@ -653,9 +761,8 @@
             : action === "next"
               ? "/api/admin/next"
               : "/api/admin/reset";
-        const response = await fetch(endpoint, {
-          method: "POST"
-        });
+
+        const response = await fetch(endpoint, { method: "POST" });
         if (!response.ok) {
           alert("No se pudo ejecutar la accion.");
         }
@@ -675,7 +782,7 @@
       return "Lobby";
     }
     if (phase === "question") {
-      return "Afirmaciones";
+      return "En juego";
     }
     if (phase === "results") {
       return "Resultados";
@@ -703,7 +810,7 @@
       if (!state.audioStarted && !state.muted) {
         await startAudio();
       } else if (masterGain) {
-        masterGain.gain.value = state.muted ? 0 : 0.035;
+        masterGain.gain.value = state.muted ? 0 : 0.03;
       }
     });
 
@@ -727,10 +834,10 @@
       }
       audioContext = new AudioContextClass();
       masterGain = audioContext.createGain();
-      masterGain.gain.value = 0.035;
+      masterGain.gain.value = 0.03;
       masterGain.connect(audioContext.destination);
       scheduleChord();
-      intervalId = window.setInterval(scheduleChord, 1800);
+      intervalId = window.setInterval(scheduleChord, 2200);
       state.audioStarted = true;
     }
 
@@ -739,19 +846,19 @@
         return;
       }
       const now = audioContext.currentTime;
-      const notes = [220, 277.18, 329.63, 440];
+      const notes = [196, 246.94, 293.66, 392];
       notes.forEach((frequency, index) => {
         const oscillator = audioContext.createOscillator();
         const gain = audioContext.createGain();
-        oscillator.type = index % 2 === 0 ? "sine" : "triangle";
+        oscillator.type = index % 2 === 0 ? "triangle" : "sine";
         oscillator.frequency.value = frequency;
         gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.exponentialRampToValueAtTime(0.02, now + 0.18 + index * 0.03);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.6);
+        gain.gain.exponentialRampToValueAtTime(0.016, now + 0.22 + index * 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.8);
         oscillator.connect(gain);
         gain.connect(masterGain);
         oscillator.start(now);
-        oscillator.stop(now + 1.65);
+        oscillator.stop(now + 1.9);
       });
     }
 
