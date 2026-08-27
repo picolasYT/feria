@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Radar de Inteligencias | Admin</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body data-role="admin">
+    <div class="noise"></div>
+    <div class="aurora aurora-a"></div>
+    <div class="aurora aurora-b"></div>
+    <div class="splash" id="splash">
+      <div class="splash__content">
+        <p class="eyebrow">Panel de control</p>
+        <h1>Cabina de Presentacion</h1>
+        <p>Controla jugadores, dispara preguntas y reinicia la experiencia cuando quieras.</p>
+      </div>
+    </div>
+
+    <button class="sound-toggle" id="soundToggle" type="button" aria-label="Activar musica">
+      Musica ON
+    </button>
+
+    <main class="shell shell--wide">
+      <section class="panel panel--admin">
+        <div class="panel__header">
+          <p class="eyebrow">Modo admin</p>
+          <h1>Control central</h1>
+          <p class="lead">
+            Lanza la partida, sigue el avance y abre la pantalla de presentacion para mostrar las preguntas.
+          </p>
+        </div>
+        <div id="adminApp"></div>
+      </section>
+    </main>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

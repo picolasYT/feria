@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Radar de Inteligencias | Presentacion</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body data-role="present">
+    <div class="noise"></div>
+    <div class="aurora aurora-a"></div>
+    <div class="aurora aurora-b"></div>
+    <div class="splash" id="splash">
+      <div class="splash__content">
+        <p class="eyebrow">Pantalla principal</p>
+        <h1>Radar de Inteligencias</h1>
+        <p>Comparte esta vista en la TV o proyector para mostrar la partida en grande.</p>
+      </div>
+    </div>
+
+    <button class="sound-toggle" id="soundToggle" type="button" aria-label="Activar musica">
+      Musica ON
+    </button>
+
+    <main class="shell shell--present">
+      <section class="panel panel--present">
+        <div id="presentApp"></div>
+      </section>
+    </main>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

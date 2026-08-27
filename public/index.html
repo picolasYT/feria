@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Radar de Inteligencias | Jugador</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body data-role="player">
+    <div class="noise"></div>
+    <div class="aurora aurora-a"></div>
+    <div class="aurora aurora-b"></div>
+    <div class="splash" id="splash">
+      <div class="splash__content">
+        <p class="eyebrow">Bienvenidos</p>
+        <h1>Radar de Inteligencias</h1>
+        <p>Descubran el perfil de cada papa con una experiencia estilo trivia en vivo.</p>
+      </div>
+    </div>
+
+    <button class="sound-toggle" id="soundToggle" type="button" aria-label="Activar musica">
+      Musica ON
+    </button>
+
+    <main class="shell">
+      <section class="panel panel--player" id="playerPanel">
+        <div class="panel__header">
+          <p class="eyebrow">Modo jugador</p>
+          <h1>Entra desde tu celular</h1>
+          <p class="lead">
+            Elige tu nombre, espera a que el admin lance la partida y responde en vivo.
+          </p>
+        </div>
+
+        <div id="playerApp"></div>
+      </section>
+    </main>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "feria-inteligencias",
+  "version": "1.0.0",
+  "description": "Trivia estilo Kahoot sobre las 8 inteligencias multiples",
+  "private": true,
+  "main": "server.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.js"
+  }
+}
